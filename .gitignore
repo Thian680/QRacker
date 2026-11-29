@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Secrets (the .env.example files are fine to commit)
+.env
+.env.local
+.env.*.local
+
+# Uploaded photos: students' ID photos and selfies
+backend/uploads/
+
+# Build output
+dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

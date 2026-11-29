@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+  body {
+    margin: 0;
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  ::selection {
+    @apply bg-pixel text-ink;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-dark;
+  }
+  .btn-secondary {
+    @apply border border-line bg-white text-ink hover:bg-paper;
+  }
+  .btn-danger {
+    @apply border border-bad bg-white text-bad hover:bg-bad hover:text-white;
+  }
+  .input {
+    @apply w-full rounded-md border border-line bg-white px-3 py-2.5 text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium;
+  }
+  .help {
+    @apply mt-1 text-sm text-muted;
+  }
+  .card {
+    @apply rounded-lg border border-line bg-white;
+  }
+  .page {
+    @apply mx-auto w-full max-w-6xl px-4 py-8 sm:px-6;
+  }
+  .page-title {
+    @apply text-2xl font-bold tracking-tight sm:text-3xl;
+  }
+  .th {
+    @apply whitespace-nowrap border-b border-line px-4 py-3 text-left text-sm font-semibold text-muted;
+  }
+  .td {
+    @apply border-b border-line px-4 py-3 align-middle text-sm;
+  }
+  .alert-error {
+    @apply rounded-md border border-bad/40 bg-bad-tint px-3 py-2 text-sm text-bad;
+  }
+  .alert-ok {
+    @apply rounded-md border border-brand/40 bg-brand-tint px-3 py-2 text-sm text-brand-dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sweep {
+    animation: none;
+    opacity: 0;
+  }
+  .animate-chipIn {
+    animation: none;
+  }
+}

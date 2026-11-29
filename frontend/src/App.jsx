@@ -1,0 +1,46 @@
+import { Route, Routes, useLocation } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Landing from "./pages/Landing";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import NotFoundPage from "./pages/NotFoundPage";
+import AdminDashboard from "./pages/admin/Dashboard";
+import PendingStudents from "./pages/admin/PendingStudents";
+import Sessions from "./pages/admin/Sessions";
+import SessionAttendance from "./pages/admin/SessionAttendance";
+import StudentDashboard from "./pages/student/Dashboard";
+import Scan from "./pages/student/Scan";
+import History from "./pages/student/History";
+
+const admin = (page) => <ProtectedRoute role="admin">{page}</ProtectedRoute>;
+const student = (page) => <ProtectedRoute role="student">{page}</ProtectedRoute>;
+
+export default function App() {
+  // The home page is a full-screen intro with its own look, so it has no top bar.
+  const onHomePage = useLocation().pathname === "/";
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      {!onHomePage && <Navbar />}
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+
+          <Route path="/admin" element={admin(<AdminDashboard />)} />
+          <Route path="/admin/pending" element={admin(<PendingStudents />)} />
+          <Route path="/admin/sessions" element={admin(<Sessions />)} />
+          <Route path="/admin/sessions/:id" element={admin(<SessionAttendance />)} />
+
+          <Route path="/student" element={student(<StudentDashboard />)} />
+          <Route path="/student/scan" element={student(<Scan />)} />
+          <Route path="/student/history" element={student(<History />)} />
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}
