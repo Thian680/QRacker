@@ -90,16 +90,20 @@ export default function Landing() {
             </h1>
 
             {/* Tagline as the H2 */}
-            <h2 className="mt-8 text-3xl font-bold leading-[1.05] tracking-tight text-ink sm:text-4xl lg:text-5xl">
-              Take attendance
-              <br />
-              with a single <span className="text-brand">scan.</span>
-            </h2>
+            <div className="bg-[#b6e4b6] p-3 my-2">
+              <h2 className="mt-8 text-3xl font-bold leading-[1.05] tracking-tight text-ink sm:text-4xl lg:text-5xl">
+                Take attendance
+                <br />
+                with a single <span className="text-brand">scan.</span>
+              </h2>
+            </div>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              QRacker gives every class or event session its own QR code.
-              Verified students scan it with their phones, and the department
-              admin sees who is present, late, or absent right away.
+              QRacker is a QR code–based attendance tracker built to simplify
+              student tracking for the Computer Science Department. It lets the
+              department create sessions digitally, and verified students check
+              in by scanning the session's QR code with their phones. The
+              department admin immediately sees who is present, late, or absent.
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -172,7 +176,6 @@ export default function Landing() {
 
         {/* Footerrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr */}
         <div className="flex flex-col items-center justify-center gap-6 border-t border-line/60 py-8 text-sm text-muted md:flex-row md:items-center md:justify-between md:py-6">
-     
           <span className="order-3 text-center md:order-1 md:text-left">
             &copy; Popple Studio 2026
           </span>
