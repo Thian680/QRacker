@@ -6,16 +6,16 @@ import QRScanner from "../../components/QRScanner";
 import StatusBadge from "../../components/StatusBadge";
 
 export default function Scan() {
-  const [phase, setPhase] = useState("scanning"); // "scanning", "submitting", or "result"
-  const [result, setResult] = useState(null); // { ok, message, attendance }
+  const [phase, setPhase] = useState("scanning"); 
+  const [result, setResult] = useState(null); 
   const [code, setCode] = useState("");
   const busy = useRef(false);
 
-  // Called by the camera (with the QR text) or by the "type the code" form.
+ 
   async function checkIn(text) {
     const value = text.trim();
     if (!value || busy.current) return;
-    busy.current = true; // the camera can report the same QR many times in a row
+    busy.current = true; 
     setPhase("submitting");
 
     try {

@@ -68,6 +68,7 @@ function SessionForm({ session, onSaved, onCancel }) {
   );
 }
 
+// Inside the "Show QR" popup: the QR code and the typeable code, plus "make a new code".
 function QRBody({ session, onChanged }) {
   const [confirming, setConfirming] = useState(false);
   const regenerate = useAction();
@@ -108,7 +109,7 @@ function QRBody({ session, onChanged }) {
 export default function Sessions() {
   const list = useLoad(api.listSessions);
   const [notice, setNotice] = useState({ type: "ok", text: "" });
-  const [editing, setEditing] = useState(null); 
+  const [editing, setEditing] = useState(null); // null = closed, {} = new session, or the session being edited
   const [qrSession, setQrSession] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const remove = useAction();
@@ -150,7 +151,7 @@ export default function Sessions() {
             <button type="button" className="btn btn-primary mt-4" onClick={() => setEditing({})}>Create a session</button>
           </div>
         ) : (
-          <table className="w-full min-w-[48rem]">
+          <table className="table-stack w-full">
             <thead>
               <tr>
                 <th className="th">Session</th>
@@ -164,14 +165,16 @@ export default function Sessions() {
               {sessions.map((s) => (
                 <tr key={s.id}>
                   <td className="td font-semibold">{s.title}</td>
-                  <td className="td whitespace-nowrap">{formatDate(s.session_date)}</td>
-                  <td className="td whitespace-nowrap">
-                    {formatTime(s.start_time)} to {formatTime(s.end_time)}
-                    <span className="block text-muted">Late after {formatTime(s.late_after)}</span>
+                  <td className="td whitespace-nowrap" data-label="Date">{formatDate(s.session_date)}</td>
+                  <td className="td whitespace-nowrap" data-label="Time">
+                    <div>
+                      {formatTime(s.start_time)} to {formatTime(s.end_time)}
+                      <span className="block text-muted">Late after {formatTime(s.late_after)}</span>
+                    </div>
                   </td>
-                  <td className="td">{s.record_count}</td>
+                  <td className="td" data-label="Recorded">{s.record_count}</td>
                   <td className="td">
-                    <div className="flex justify-end gap-2">
+                    <div className="flex flex-wrap gap-2 md:justify-end">
                       <button type="button" className="btn btn-primary btn-sm" onClick={() => setQrSession(s)}>Show QR</button>
                       <Link to={`/admin/sessions/${s.id}`} className="btn btn-secondary btn-sm">Attendance</Link>
                       <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditing(s)}>Edit</button>

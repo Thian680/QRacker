@@ -5,6 +5,7 @@ import { yearLabel } from "../lib/format";
 import { isValidStudentId, STUDENT_ID_EXAMPLE } from "../lib/studentId";
 import { useAction } from "../lib/useAction";
 import Notice from "../components/Notice";
+import PasswordInput from "../components/PasswordInput";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -118,63 +119,161 @@ export default function Register() {
   return (
     <div className="page max-w-2xl">
       <h1 className="page-title">Create your account</h1>
-      <p className="mt-2 text-muted">Every field is required. The admin uses your ID photo and selfie to confirm it is really you.</p>
+      <p className="mt-2 text-muted">
+        Every field is required. The admin uses your ID photo and selfie to
+        confirm it is really you.
+      </p>
 
       <form onSubmit={handleSubmit} className="card mt-6 space-y-5 p-5 sm:p-6">
         <Notice>{formError || submit.error}</Notice>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="last_name" className="label">Surname</label>
-            <input id="last_name" className="input" placeholder="e.g. Dela Cruz" value={form.last_name} onChange={set("last_name")} maxLength={60} autoComplete="family-name" required />
+            <label htmlFor="last_name" className="label">
+              Surname
+            </label>
+            <input
+              id="last_name"
+              className="input"
+              placeholder="e.g. Dela Cruz"
+              value={form.last_name}
+              onChange={set("last_name")}
+              maxLength={60}
+              autoComplete="family-name"
+              required
+            />
           </div>
           <div>
-            <label htmlFor="first_name" className="label">Given name(s)</label>
-            <input id="first_name" className="input" placeholder="e.g. Juan Miguel" value={form.first_name} onChange={set("first_name")} maxLength={80} autoComplete="given-name" required />
+            <label htmlFor="first_name" className="label">
+              Given name(s)
+            </label>
+            <input
+              id="first_name"
+              className="input"
+              placeholder="e.g. Juan Miguel"
+              value={form.first_name}
+              onChange={set("first_name")}
+              maxLength={80}
+              autoComplete="given-name"
+              required
+            />
           </div>
           <div>
-            <label htmlFor="student_id" className="label">Student ID number</label>
-            <input id="student_id" className="input" placeholder={STUDENT_ID_EXAMPLE} value={form.student_id} onChange={set("student_id")} maxLength={25} required />
+            <label htmlFor="student_id" className="label">
+              Student ID number
+            </label>
+            <input
+              id="student_id"
+              className="input"
+              placeholder={STUDENT_ID_EXAMPLE}
+              value={form.student_id}
+              onChange={set("student_id")}
+              maxLength={25}
+              required
+            />
             <p className="help">You can leave out the ESU-PAGA part.</p>
           </div>
           <div>
-            <label htmlFor="year_level" className="label">Year level</label>
-            <select id="year_level" className="input" value={form.year_level} onChange={set("year_level")} required>
-              <option value="" disabled>Choose year level</option>
-              {[1, 2, 3, 4].map((year) => <option key={year} value={year}>{yearLabel(year)}</option>)}
+            <label htmlFor="year_level" className="label">
+              Year level
+            </label>
+            <select
+              id="year_level"
+              className="input"
+              value={form.year_level}
+              onChange={set("year_level")}
+              required
+            >
+              <option value="" disabled>
+                Choose year level
+              </option>
+              {[1, 2, 3, 4].map((year) => (
+                <option key={year} value={year}>
+                  {yearLabel(year)}
+                </option>
+              ))}
             </select>
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="email" className="label">Email</label>
-            <input id="email" type="email" className="input" placeholder="e.g. juan@example.com" value={form.email} onChange={set("email")} maxLength={100} autoComplete="email" required />
+            <label htmlFor="email" className="label">
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              className="input"
+              placeholder="e.g. juan@example.com"
+              value={form.email}
+              onChange={set("email")}
+              maxLength={100}
+              autoComplete="email"
+              required
+            />
           </div>
           <div>
-            <label htmlFor="password" className="label">Password</label>
-            <input id="password" type="password" className="input" value={form.password} onChange={set("password")} maxLength={72} autoComplete="new-password" required />
+            <label htmlFor="password" className="label">
+              Password
+            </label>
+            <PasswordInput
+              id="password"
+              value={form.password}
+              onChange={set("password")}
+              autoComplete="new-password"
+              required
+            />
             <p className="help">At least 8 characters.</p>
           </div>
           <div>
-            <label htmlFor="confirm" className="label">Confirm password</label>
-            <input id="confirm" type="password" className="input" value={form.confirm} onChange={set("confirm")} autoComplete="new-password" required />
+            <label htmlFor="confirm" className="label">
+              Confirm password
+            </label>
+            <PasswordInput
+              id="confirm"
+              value={form.confirm}
+              onChange={set("confirm")}
+              autoComplete="new-password"
+              required
+            />
           </div>
         </div>
 
         <div className="space-y-5 border-t border-line pt-5">
-          <PhotoPicker label="Photo of your student ID" help="Make sure your name and ID number are readable." camera="environment" file={idPhoto} onChange={setIdPhoto} />
-          <PhotoPicker label="Selfie" help="Face the camera in good light. This becomes your profile picture." camera="user" file={selfie} onChange={setSelfie} />
+          <PhotoPicker
+            label="Photo of your student ID"
+            help="Make sure your name and ID number are readable."
+            camera="environment"
+            file={idPhoto}
+            onChange={setIdPhoto}
+          />
+          <PhotoPicker
+            label="Selfie"
+            help="Face the camera in good light. This becomes your profile picture."
+            camera="user"
+            file={selfie}
+            onChange={setSelfie}
+          />
           <p className="text-sm text-muted">
-            Your ID photo is only used for verification and is deleted as soon as the admin approves or rejects your
-            account. Your selfie is kept as your profile picture if you are approved, and deleted if you are not.
+            Your ID photo is only used for verification and is deleted as soon
+            as the admin approves or rejects your account. Your selfie is kept
+            as your profile picture if you are approved, and deleted if you are
+            not.
           </p>
         </div>
 
-        <button type="submit" className="btn btn-primary w-full" disabled={submit.busy}>
+        <button
+          type="submit"
+          className="btn btn-primary w-full"
+          disabled={submit.busy}
+        >
           {submit.busy ? "Submitting..." : "Submit registration"}
         </button>
       </form>
 
       <p className="mt-4 text-sm text-muted">
-        Already registered? <Link to="/login" className="font-semibold text-brand underline">Log in</Link>
+        Already registered?{" "}
+        <Link to="/login" className="font-semibold text-brand underline">
+          Log in
+        </Link>
       </p>
     </div>
   );

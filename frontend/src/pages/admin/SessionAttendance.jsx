@@ -142,7 +142,7 @@ export default function SessionAttendance() {
             ) : visible.length === 0 ? (
               <p className="p-6 text-muted">No students match these filters.</p>
             ) : (
-              <table className="w-full min-w-[52rem]">
+              <table className="table-stack w-full">
                 <thead>
                   <tr>
                     <th className="th">Student</th>
@@ -158,11 +158,11 @@ export default function SessionAttendance() {
                   {visible.map((record) => (
                     <tr key={record.user_id}>
                       <td className="td"><StudentCell name={record.full_name} studentId={record.student_id} avatarUrl={record.avatar_url} /></td>
-                      <td className="td whitespace-nowrap">{yearLabel(record.year_level)}</td>
-                      <td className="td"><StatusBadge status={record.status} /></td>
-                      <td className="td">{record.recorded ? (record.method === "manual" ? "Admin" : "QR scan") : ""}</td>
-                      <td className="td whitespace-nowrap">{record.recorded ? formatDateTime(record.scanned_at) : ""}</td>
-                      <td className="td">{record.remarks}</td>
+                      <td className="td whitespace-nowrap" data-label="Year level">{yearLabel(record.year_level)}</td>
+                      <td className="td" data-label="Status"><StatusBadge status={record.status} /></td>
+                      <td className="td" data-label="Recorded by">{record.recorded ? (record.method === "manual" ? "Admin" : "QR scan") : ""}</td>
+                      <td className="td whitespace-nowrap" data-label="Time">{record.recorded ? formatDateTime(record.scanned_at) : ""}</td>
+                      <td className="td" data-label="Remarks">{record.remarks}</td>
                       <td className="td text-right">
                         <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditing(record)}>Change</button>
                       </td>

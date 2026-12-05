@@ -1,4 +1,4 @@
-// Saves a Blob (for example the attendance .docx) to the user's computer.
+// kato ning docx
 export function saveFile(blob, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

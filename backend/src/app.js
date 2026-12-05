@@ -48,11 +48,14 @@ app.use((error, req, res, next) => {
       error.code === "LIMIT_FILE_SIZE" ? "Each photo must be 5 MB or smaller." : "Invalid file upload.";
     return res.status(400).json({ success: false, message });
   }
+  if (error.status === 413) {
+    return res.status(413).json({ success: false, message: "That request is too large." });
+  }
   if (error.status === 400) {
     return res.status(400).json({ success: false, message: error.message });
   }
   console.error(error);
-  res.status(500).json({ success: false, message: "Internal server error." });
+  res.status(500).json({ success: false, message: "Server error. Please try again later." });
 });
 
 export default app;

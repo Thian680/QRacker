@@ -24,7 +24,7 @@ export default function History() {
               <Link to="/student/scan" className="btn btn-primary mt-4">Scan attendance</Link>
             </div>
           ) : (
-            <table className="w-full min-w-[40rem]">
+            <table className="table-stack w-full">
               <thead>
                 <tr>
                   <th className="th">Session</th>
@@ -38,13 +38,15 @@ export default function History() {
                 {records.map((r) => (
                   <tr key={r.id}>
                     <td className="td font-semibold">{r.title}</td>
-                    <td className="td whitespace-nowrap">{formatDate(r.session_date)}, {formatTime(r.start_time)}</td>
-                    <td className="td"><StatusBadge status={r.status} /></td>
-                    <td className="td whitespace-nowrap">
-                      {formatDateTime(r.scanned_at)}
-                      {r.method === "manual" && <span className="block text-muted">Set by admin</span>}
+                    <td className="td whitespace-nowrap" data-label="Date">{formatDate(r.session_date)}, {formatTime(r.start_time)}</td>
+                    <td className="td" data-label="Status"><StatusBadge status={r.status} /></td>
+                    <td className="td whitespace-nowrap" data-label="Checked in">
+                      <div>
+                        {formatDateTime(r.scanned_at)}
+                        {r.method === "manual" && <span className="block text-muted">Set by admin</span>}
+                      </div>
                     </td>
-                    <td className="td">{r.remarks}</td>
+                    <td className="td" data-label="Remarks">{r.remarks}</td>
                   </tr>
                 ))}
               </tbody>

@@ -22,7 +22,7 @@ const scanLimiter = rateLimit({
 const student = [requireAuth, requireRole("student")];
 const admin = [requireAuth, requireRole("admin")];
 
-// ---------------------------------------------------------------- student routes
+// ssssssssssssssssssssssssssssssssssssssssssssssssssssssstudent routes
 
 // POST /api/attendance/scan  { token }   (the token is the QR content, or the code the student typed)
 router.post("/scan", ...student, scanLimiter, scanRules, validate, async (req, res) => {

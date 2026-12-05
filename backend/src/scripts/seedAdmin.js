@@ -1,5 +1,5 @@
 // Creates the first admin account from the ADMIN_* values in .env. Run with: npm run db:seed
-import bcrypt from "bcrypt";
+import { hashPassword } from "../utils/password.js";
 import { config } from "../config/env.js";
 import { db } from "../config/db.js";
 
@@ -15,7 +15,7 @@ const [existing] = await db.query("SELECT id FROM users WHERE student_id = ? OR 
 if (existing.length > 0) {
   console.log("Admin account already exists. Nothing changed.");
 } else {
-  const hash = await bcrypt.hash(password, 10);
+  const hash = await hashPassword(password);
   await db.query(
     `INSERT INTO users (student_id, full_name, email, password_hash, role, status)
      VALUES (?, ?, ?, ?, 'admin', 'approved')`,

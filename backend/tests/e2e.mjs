@@ -78,6 +78,22 @@ r = await register({ email: "t1@school.edu", student_id: "1234-00009" });
 check("duplicate email -> 409", r.status === 409);
 check("  duplicates left no extra files", pendingFiles().length === 2);
 
+// ------------------------------------------------------------------ passwords (no maximum length)
+r = await register({ student_id: "1234-00006", email: "t6@school.edu", password: "short" });
+check("password shorter than 8 -> 400", r.status === 400 && /at least 8/.test(r.body.message), JSON.stringify(r.body));
+
+const longPassword = "A".repeat(72) + "-ending-one";
+r = await register({ student_id: "1234-00006", email: "t6@school.edu", password: longPassword });
+check("a 83-character password is accepted", r.status === 201, JSON.stringify(r.body));
+r = await call("/api/auth/login", { method: "POST", body: { identifier: "1234-00006", password: longPassword } });
+check("  the full long password is recognized (account just waits for approval)", r.status === 403);
+r = await call("/api/auth/login", { method: "POST", body: { identifier: "1234-00006", password: "A".repeat(72) + "-ending-two" } });
+check("  a different password with the same first 72 characters is refused", r.status === 401);
+r = await call("/api/users?status=pending", { token: await login(process.env.ADMIN_USERNAME || "admin", process.env.ADMIN_PASSWORD) });
+await call(`/api/users/${r.body.users.find((u) => u.student_id.endsWith("00006")).id}/reject`, {
+  method: "POST", token: await login(process.env.ADMIN_USERNAME || "admin", process.env.ADMIN_PASSWORD), body: {},
+});
+
 // ------------------------------------------------------------------ login
 r = await call("/api/auth/login", { method: "POST", body: { identifier: "ESU-PAGA-1234-00001", password: "password123" } });
 check("pending student login (long ID format) -> 403", r.status === 403);

@@ -9,6 +9,7 @@ import { registrationUploads } from "../middleware/upload.js";
 import { validate } from "../middleware/validate.js";
 import { registerRules, loginRules } from "../validators/authValidators.js";
 import { deleteUploadedFiles } from "../utils/files.js";
+import { checkPassword, hashPassword } from "../utils/password.js";
 import { normalizeStudentId } from "../utils/studentId.js";
 
 const router = express.Router();
@@ -68,7 +69,7 @@ router.post("/register", limiter(20), registrationUploads, registerRules, valida
         first_name,
         email,
         year_level,
-        await bcrypt.hash(password, 10),
+        await hashPassword(password),
         `pending/${id_photo[0].filename}`,
         `pending/${selfie[0].filename}`,
       ]
@@ -100,12 +101,17 @@ router.post("/login", limiter(30), loginRules, validate, async (req, res) => {
   ]);
   const user = rows[0];
 
-  const passwordOk = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
-  if (!user || !passwordOk) {
+  const check = await checkPassword(password, user ? user.password_hash : DUMMY_HASH);
+  if (!user || !check.ok) {
     return res.status(401).json({ success: false, message: "Invalid student ID/email or password." });
   }
   if (user.status !== "approved") {
     return res.status(403).json({ success: false, message: "Your account is still waiting for admin approval." });
+  }
+
+  // An account made before the password helper existed: save a new-style hash now that we know the password.
+  if (check.needsUpgrade) {
+    await db.query("UPDATE users SET password_hash = ? WHERE id = ?", [await hashPassword(password), user.id]);
   }
 
   const token = jwt.sign({ role: user.role }, config.jwt.secret, {

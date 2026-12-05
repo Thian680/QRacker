@@ -21,7 +21,7 @@ export const tokenStore = {
     try {
       localStorage.removeItem(TOKEN_KEY);
     } catch {
-      /* ignore */
+      /* ignoreeeeeeeeeeeee */
     }
   },
 };

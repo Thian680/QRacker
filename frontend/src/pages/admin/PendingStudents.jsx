@@ -154,7 +154,7 @@ export default function PendingStudents() {
             {list.data?.users.length ? "No students match these filters." : tab === "pending" ? "No one is waiting for approval." : "No approved students yet."}
           </p>
         ) : (
-          <table className="w-full min-w-[40rem]">
+          <table className="table-stack w-full">
             <thead>
               <tr>
                 <th className="th">Student</th>
@@ -168,9 +168,9 @@ export default function PendingStudents() {
               {students.map((student) => (
                 <tr key={student.id}>
                   <td className="td"><StudentCell name={student.full_name} studentId={student.student_id} avatarUrl={student.avatar_url} /></td>
-                  <td className="td whitespace-nowrap">{yearLabel(student.year_level)}</td>
-                  <td className="td">{student.email}</td>
-                  <td className="td whitespace-nowrap">{formatDate(student.created_at)}</td>
+                  <td className="td whitespace-nowrap" data-label="Year level">{yearLabel(student.year_level)}</td>
+                  <td className="td break-all" data-label="Email">{student.email}</td>
+                  <td className="td whitespace-nowrap" data-label="Registered">{formatDate(student.created_at)}</td>
                   <td className="td text-right">
                     {tab === "pending" ? (
                       <button type="button" className="btn btn-primary btn-sm" onClick={() => setReviewing(student)}>Review</button>

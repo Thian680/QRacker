@@ -25,7 +25,7 @@ export const registerRules = [
     .isInt({ min: 1, max: 4 }).withMessage("Year level must be 1 to 4.")
     .toInt(),
   body("password")
-    .isLength({ min: 8, max: 72 }).withMessage("Password must be 8 to 72 characters."),
+    .isLength({ min: 8 }).withMessage("Password must be at least 8 characters."),
   body("id_photo").custom((value, { req }) => {
     if (!req.files?.id_photo?.[0]) throw new Error("ID photo is required.");
     return true;
@@ -43,5 +43,5 @@ export const loginRules = [
     .isLength({ max: 100 }).withMessage("Student ID or email is too long."),
   body("password")
     .isString().withMessage("Enter your password.")
-    .isLength({ min: 1, max: 200 }).withMessage("Enter your password."),
+    .notEmpty().withMessage("Enter your password."),
 ];
