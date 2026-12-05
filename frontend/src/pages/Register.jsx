@@ -6,12 +6,17 @@ import { isValidStudentId, STUDENT_ID_EXAMPLE } from "../lib/studentId";
 import { useAction } from "../lib/useAction";
 import Notice from "../components/Notice";
 import PasswordInput from "../components/PasswordInput";
+import Modal from "../components/Modal";
+import WebcamCapture from "../components/WebcamCapture";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 // Phones and tablets can open the camera directly. On a computer there is only the file picker.
 const HAS_CAMERA_BUTTON = typeof window !== "undefined" && Boolean(window.matchMedia?.("(pointer: coarse)").matches);
+
+// Computers with a webcam: the file input cannot open it, so we use the browser camera API instead.
+const HAS_WEBCAM = !HAS_CAMERA_BUTTON && typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
 
 // A button that opens the file picker (or, with `camera`, the phone camera).
 function PickButton({ text, camera, onPick }) {
@@ -34,26 +39,74 @@ function PickButton({ text, camera, onPick }) {
 
 // One photo: a preview, plus "Take a photo" (phones) and "Choose from gallery" buttons.
 function PhotoPicker({ label, help, camera, file, onChange }) {
-  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  const [webcamOpen, setWebcamOpen] = useState(false);
+  const preview = useMemo(
+    () => (file ? URL.createObjectURL(file) : null),
+    [file],
+  );
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
 
-  const pickText = HAS_CAMERA_BUTTON ? "Choose from gallery" : file ? "Choose a different photo" : "Choose a photo";
+  const pickText = HAS_CAMERA_BUTTON
+    ? "Choose from gallery"
+    : file
+      ? "Choose a different photo"
+      : "Choose a photo";
 
   return (
     <div role="group" aria-label={label}>
       <p className="label">{label}</p>
       <div className="flex items-start gap-3">
         <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed border-line bg-paper text-xs text-muted">
-          {preview ? <img src={preview} alt={`${label} preview`} className="h-full w-full object-cover" /> : "No photo"}
+          {preview ? (
+            <img
+              src={preview}
+              alt={`${label} preview`}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            "No photo"
+          )}
         </div>
         <div className="space-y-2">
           <div className="flex flex-wrap gap-2">
-            {HAS_CAMERA_BUTTON && <PickButton text="Take a photo" camera={camera} onPick={onChange} />}
+            {HAS_CAMERA_BUTTON && (
+              <PickButton
+                text="Take a photo"
+                camera={camera}
+                onPick={onChange}
+              />
+            )}
+            {HAS_WEBCAM && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setWebcamOpen(true)}
+              >
+                Use webcam
+              </button>
+            )}
             <PickButton text={pickText} onPick={onChange} />
           </div>
           <p className="help">{help}</p>
         </div>
       </div>
+
+      <Modal
+        open={webcamOpen}
+        onClose={() => setWebcamOpen(false)}
+        title={label}
+      >
+        {webcamOpen && (
+          <WebcamCapture
+            facing={camera}
+            onCapture={(photo) => {
+              onChange(photo);
+              setWebcamOpen(false);
+            }}
+            onCancel={() => setWebcamOpen(false)}
+          />
+        )}
+      </Modal>
     </div>
   );
 }
