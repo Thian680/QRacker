@@ -12,6 +12,7 @@ import SessionAttendance from "./pages/admin/SessionAttendance";
 import StudentDashboard from "./pages/student/Dashboard";
 import Scan from "./pages/student/Scan";
 import History from "./pages/student/History";
+import Profile from "./pages/Profile";
 
 const admin = (page) => <ProtectedRoute role="admin">{page}</ProtectedRoute>;
 const student = (page) => <ProtectedRoute role="student">{page}</ProtectedRoute>;
@@ -28,11 +29,19 @@ export default function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          
+          <Route
+            path="/profile"
+            element={<ProtectedRoute>{<Profile />}</ProtectedRoute>}
+          />
 
           <Route path="/admin" element={admin(<AdminDashboard />)} />
           <Route path="/admin/pending" element={admin(<PendingStudents />)} />
           <Route path="/admin/sessions" element={admin(<Sessions />)} />
-          <Route path="/admin/sessions/:id" element={admin(<SessionAttendance />)} />
+          <Route
+            path="/admin/sessions/:id"
+            element={admin(<SessionAttendance />)}
+          />
 
           <Route path="/student" element={student(<StudentDashboard />)} />
           <Route path="/student/scan" element={student(<Scan />)} />
