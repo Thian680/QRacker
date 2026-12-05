@@ -4,6 +4,7 @@ import { formatDate, yearLabel } from "../../lib/format";
 import { useAction } from "../../lib/useAction";
 import { useLoad } from "../../lib/useLoad";
 import ConfirmModal from "../../components/ConfirmModal";
+import EditStudentModal from "../../components/EditStudentModal";
 import Modal from "../../components/Modal";
 import Notice from "../../components/Notice";
 import StudentCell from "../../components/StudentCell";
@@ -89,6 +90,7 @@ export default function PendingStudents() {
   const [year, setYear] = useState("");
   const [notice, setNotice] = useState("");
   const [reviewing, setReviewing] = useState(null); // the student in the Review popup
+  const [editing, setEditing] = useState(null); // the student in the Edit popup
   const [removing, setRemoving] = useState(null); // the student in the Remove popup
   const remove = useAction();
 
@@ -109,6 +111,12 @@ export default function PendingStudents() {
 
   function reviewDone(message) {
     setReviewing(null);
+    setNotice(message);
+    list.reload();
+  }
+
+  function editDone(message) {
+    setEditing(null);
     setNotice(message);
     list.reload();
   }
@@ -175,7 +183,10 @@ export default function PendingStudents() {
                     {tab === "pending" ? (
                       <button type="button" className="btn btn-primary btn-sm" onClick={() => setReviewing(student)}>Review</button>
                     ) : (
-                      <button type="button" className="btn btn-danger btn-sm" onClick={() => setRemoving(student)}>Remove</button>
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditing(student)}>Edit</button>
+                        <button type="button" className="btn btn-danger btn-sm" onClick={() => setRemoving(student)}>Remove</button>
+                      </div>
                     )}
                   </td>
                 </tr>
@@ -188,6 +199,8 @@ export default function PendingStudents() {
       <Modal open={Boolean(reviewing)} onClose={() => setReviewing(null)} title="Review registration" wide>
         {reviewing && <ReviewBody key={reviewing.id} student={reviewing} onDone={reviewDone} />}
       </Modal>
+
+      <EditStudentModal student={editing} onClose={() => setEditing(null)} onSaved={editDone} />
 
       <ConfirmModal open={Boolean(removing)} title="Remove student" confirmLabel="Remove student" busy={remove.busy} error={remove.error} onConfirm={confirmRemove} onClose={() => setRemoving(null)}>
         <p>Remove <strong>{removing?.full_name}</strong>? Their account and all of their attendance records will be deleted.</p>

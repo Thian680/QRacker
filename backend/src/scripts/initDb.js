@@ -26,6 +26,18 @@ await connection.query(
 );
 await connection.query(`USE \`${config.db.name}\``);
 await connection.query(schema);
+
+// Adds the consent column to databases created before it existed. Safe to run on every deploy.
+const [columns] = await connection.query(
+  `SELECT COLUMN_NAME FROM information_schema.COLUMNS
+   WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'users' AND COLUMN_NAME = 'privacy_consent_at'`,
+  [config.db.name]
+);
+if (columns.length === 0) {
+  await connection.query("ALTER TABLE users ADD COLUMN privacy_consent_at DATETIME NULL");
+  console.log("Added users.privacy_consent_at");
+}
+
 await connection.end();
 
 console.log(`Database "${config.db.name}" is ready.`);

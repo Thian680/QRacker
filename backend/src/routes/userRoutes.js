@@ -3,8 +3,10 @@ import { db } from "../config/db.js";
 import { requireAuth, requireRole } from "../middleware/authMiddleware.js";
 import { validate } from "../middleware/validate.js";
 import { idParam } from "../validators/sessionValidators.js";
+import { updateStudentRules } from "../validators/authValidators.js";
 import { deleteUpload, moveToAvatars, moveToPending, resolveUpload } from "../utils/files.js";
 import { sendApprovedEmail, sendRejectedEmail } from "../utils/mailer.js";
+import { nameParts } from "../utils/names.js";
 import { publicUser } from "./authRoutes.js";
 
 const router = express.Router();
@@ -48,7 +50,7 @@ router.get("/", async (req, res) => {
   }
 
   const [rows] = await db.query(
-    `SELECT id, student_id, full_name, email, year_level, role, status,
+    `SELECT id, student_id, full_name, last_name, first_name, email, year_level, role, status,
             selfie_path, (id_photo_path IS NOT NULL) AS has_id_photo, created_at
      FROM users WHERE ${where.join(" AND ")}
      ORDER BY created_at DESC`,
@@ -57,7 +59,16 @@ router.get("/", async (req, res) => {
 
   res.json({
     success: true,
-    users: rows.map((u) => ({ ...publicUser(u), has_id_photo: Boolean(u.has_id_photo), created_at: u.created_at })),
+    users: rows.map((u) => {
+      const { last, first } = nameParts(u);
+      return {
+        ...publicUser(u),
+        last_name: last,
+        first_name: first,
+        has_id_photo: Boolean(u.has_id_photo),
+        created_at: u.created_at,
+      };
+    }),
   });
 });
 
@@ -72,6 +83,35 @@ router.get("/:id/photos/:type", idParam, validate, async (req, res) => {
 
   res.set("Cache-Control", "no-store");
   res.sendFile(resolveUpload(row.photo));
+});
+
+// PUT /api/users/:id  { student_id, last_name, first_name, email, year_level }
+router.put("/:id", idParam, updateStudentRules, validate, async (req, res) => {
+  const user = await findStudent(req.params.id, res);
+  if (!user) return;
+
+  const { student_id, last_name, first_name, email, year_level } = req.body;
+  const clash = "Another account already uses that student ID or email.";
+
+  const [taken] = await db.query(
+    "SELECT id FROM users WHERE (student_id = ? OR email = ?) AND id <> ? LIMIT 1",
+    [student_id, email, user.id]
+  );
+  if (taken.length > 0) return res.status(409).json({ success: false, message: clash });
+
+  try {
+    await db.query(
+      `UPDATE users
+       SET student_id = ?, full_name = ?, last_name = ?, first_name = ?, email = ?, year_level = ?
+       WHERE id = ?`,
+      [student_id, `${first_name} ${last_name}`, last_name, first_name, email, year_level, user.id]
+    );
+  } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") return res.status(409).json({ success: false, message: clash });
+    throw error;
+  }
+
+  res.json({ success: true, message: `${first_name} ${last_name} was updated.` });
 });
 
 // POST /api/users/:id/approve
@@ -95,7 +135,7 @@ router.post("/:id/approve", idParam, validate, async (req, res) => {
   }
   await deleteUpload(user.id_photo_path);
 
-  sendApprovedEmail(user); // not awaited on purpose: the admin should not wait for SMTP
+  sendApprovedEmail(user); // not awaited on purpose: the admin should not wait for the email
   res.json({ success: true, message: `${user.full_name} was approved.` });
 });
 

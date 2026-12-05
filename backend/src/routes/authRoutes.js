@@ -7,10 +7,11 @@ import { db } from "../config/db.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
 import { registrationUploads } from "../middleware/upload.js";
 import { validate } from "../middleware/validate.js";
-import { registerRules, loginRules } from "../validators/authValidators.js";
+import { registerRules, loginRules, changePasswordRules, changeEmailRules } from "../validators/authValidators.js";
 import { deleteUploadedFiles } from "../utils/files.js";
 import { checkPassword, hashPassword } from "../utils/password.js";
 import { normalizeStudentId } from "../utils/studentId.js";
+import { nowInTimezone } from "../utils/time.js";
 
 const router = express.Router();
 
@@ -25,6 +26,17 @@ const limiter = (max) =>
     legacyHeaders: false,
     message: { success: false, message: "Too many attempts. Try again in a few minutes." },
   });
+
+// For routes behind requireAuth: counts per account instead of per IP,
+// so a classroom sharing one wifi address does not block each other.
+const accountLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  keyGenerator: (req) => String(req.user.id),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: "Too many attempts. Try again in a few minutes." },
+});
 
 // The part of a user that is safe to send to the browser.
 export function publicUser(user) {
@@ -60,8 +72,8 @@ router.post("/register", limiter(20), registrationUploads, registerRules, valida
     await db.query(
       `INSERT INTO users
          (student_id, full_name, last_name, first_name, email, year_level, password_hash,
-          role, status, id_photo_path, selfie_path)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'student', 'pending', ?, ?)`,
+          role, status, id_photo_path, selfie_path, privacy_consent_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'student', 'pending', ?, ?, ?)`,
       [
         student_id,
         `${first_name} ${last_name}`,
@@ -72,6 +84,7 @@ router.post("/register", limiter(20), registrationUploads, registerRules, valida
         await hashPassword(password),
         `pending/${id_photo[0].filename}`,
         `pending/${selfie[0].filename}`,
+        nowInTimezone(config.timezone).datetime,
       ]
     );
 
@@ -126,6 +139,47 @@ router.post("/login", limiter(30), loginRules, validate, async (req, res) => {
 // GET /api/auth/me
 router.get("/me", requireAuth, (req, res) => {
   res.json({ success: true, user: publicUser(req.user) });
+});
+
+// POST /api/auth/change-password  { current_password, new_password }   (students and the admin)
+router.post("/change-password", requireAuth, accountLimiter, changePasswordRules, validate, async (req, res) => {
+  const { current_password, new_password } = req.body;
+
+  const [rows] = await db.query("SELECT password_hash FROM users WHERE id = ?", [req.user.id]);
+  const check = await checkPassword(current_password, rows[0].password_hash);
+  // 400 on purpose: a 401 would make the frontend log the person out.
+  if (!check.ok) {
+    return res.status(400).json({ success: false, message: "Your current password is incorrect." });
+  }
+
+  await db.query("UPDATE users SET password_hash = ? WHERE id = ?", [await hashPassword(new_password), req.user.id]);
+  res.json({ success: true, message: "Password changed." });
+});
+
+// PUT /api/auth/email  { email, current_password }
+router.put("/email", requireAuth, accountLimiter, changeEmailRules, validate, async (req, res) => {
+  const { email, current_password } = req.body;
+
+  const [rows] = await db.query("SELECT password_hash FROM users WHERE id = ?", [req.user.id]);
+  const check = await checkPassword(current_password, rows[0].password_hash);
+  if (!check.ok) {
+    return res.status(400).json({ success: false, message: "Your current password is incorrect." });
+  }
+
+  const [taken] = await db.query("SELECT id FROM users WHERE email = ? AND id <> ? LIMIT 1", [email, req.user.id]);
+  if (taken.length > 0) {
+    return res.status(409).json({ success: false, message: "That email is already registered." });
+  }
+
+  try {
+    await db.query("UPDATE users SET email = ? WHERE id = ?", [email, req.user.id]);
+  } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ success: false, message: "That email is already registered." });
+    }
+    throw error;
+  }
+  res.json({ success: true, message: "Email updated.", email });
 });
 
 export default router;

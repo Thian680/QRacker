@@ -31,7 +31,10 @@ export default function Dashboard() {
             <p className="text-muted">{user.student_id}, {yearLabel(user.year_level)}</p>
           </div>
         </div>
-        <Link to="/student/scan" className="btn btn-primary">Scan attendance</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/profile" className="btn btn-secondary">My profile</Link>
+          <Link to="/student/scan" className="btn btn-primary">Scan attendance</Link>
+        </div>
       </div>
 
       <div className="mt-6"><Notice>{history.error}</Notice></div>

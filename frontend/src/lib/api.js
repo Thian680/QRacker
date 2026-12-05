@@ -92,10 +92,17 @@ export const api = {
   register: (formData) => request("/api/auth/register", { method: "POST", body: formData, auth: false }),
   me: () => request("/api/auth/me"),
 
+  // Account (any logged-in user)
+  changePassword: (current_password, new_password) =>
+    request("/api/auth/change-password", { method: "POST", body: { current_password, new_password } }),
+  changeEmail: (email, current_password) =>
+    request("/api/auth/email", { method: "PUT", body: { email, current_password } }),
+
   // Students (admin)
   stats: () => request("/api/users/stats"),
   listUsers: (params) => request(`/api/users${query(params)}`),
   userPhotoUrl: async (id, type) => URL.createObjectURL(await requestBlob(`/api/users/${id}/photos/${type}`)),
+  updateUser: (id, fields) => request(`/api/users/${id}`, { method: "PUT", body: fields }),
   approveUser: (id) => request(`/api/users/${id}/approve`, { method: "POST" }),
   rejectUser: (id, reason) => request(`/api/users/${id}/reject`, { method: "POST", body: { reason } }),
   removeUser: (id) => request(`/api/users/${id}`, { method: "DELETE" }),

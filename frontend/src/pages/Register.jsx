@@ -37,7 +37,7 @@ function PickButton({ text, camera, onPick }) {
   );
 }
 
-// One photo: a preview, plus "Take a photo" (phones) and "Choose from gallery" buttons.
+// One photo: a preview, plus "Take a photo" (phones), "Use webcam" (computers) and "Choose from gallery" buttons.
 function PhotoPicker({ label, help, camera, file, onChange }) {
   const [webcamOpen, setWebcamOpen] = useState(false);
   const preview = useMemo(
@@ -124,6 +124,7 @@ export default function Register() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [idPhoto, setIdPhoto] = useState(null);
   const [selfie, setSelfie] = useState(null);
+  const [agreed, setAgreed] = useState(false);
   const [formError, setFormError] = useState("");
   const [done, setDone] = useState(false);
   const submit = useAction();
@@ -135,6 +136,7 @@ export default function Register() {
     if (!isValidStudentId(form.student_id)) return "Student ID must look like ESU-PAGA-1234-12345 or 1234-12345.";
     if (form.password.length < 8) return "Password must be at least 8 characters.";
     if (form.password !== form.confirm) return "The two passwords do not match.";
+    if (!agreed) return "You must agree to the privacy notice to register.";
     return photoProblem(idPhoto, "ID photo") || photoProblem(selfie, "Selfie");
   }
 
@@ -150,6 +152,7 @@ export default function Register() {
     }
     data.append("id_photo", idPhoto);
     data.append("selfie", selfie);
+    data.append("privacy_consent", "true");
 
     if (await submit.run(() => api.register(data))) setDone(true);
   }
@@ -315,6 +318,22 @@ export default function Register() {
             not.
           </p>
         </div>
+
+        <label className="flex items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1 h-4 w-4 shrink-0 accent-brand"
+            checked={agreed}
+            onChange={(event) => setAgreed(event.target.checked)}
+            required
+          />
+          <span>
+            I agree that QRacker may collect and use my name, student ID,
+            email, ID photo, and selfie to verify my identity and record my
+            attendance, as described above, in line with the Data Privacy Act
+            of 2012.
+          </span>
+        </label>
 
         <button
           type="submit"

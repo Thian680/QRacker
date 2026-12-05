@@ -26,7 +26,10 @@ export default function Dashboard() {
 
   return (
     <div className="page">
-      <h1 className="page-title">Welcome, {user.full_name}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title">Welcome, {user.full_name}</h1>
+        <Link to="/profile" className="btn btn-secondary btn-sm">My profile</Link>
+      </div>
       <div className="mt-6 space-y-2">
         <Notice>{stats.error || sessions.error}</Notice>
       </div>

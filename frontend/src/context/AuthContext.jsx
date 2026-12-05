@@ -24,7 +24,11 @@ export function AuthProvider({ children }) {
     api
       .me()
       .then((data) => active && setUser(data.user))
-      .catch(() => active && tokenStore.clear())
+      .catch((error) => {
+        // Only forget the token if the server says it is invalid. A bad connection
+        // should not log the student out: they can just refresh and try again.
+        if (active && error.status === 401) tokenStore.clear();
+      })
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
