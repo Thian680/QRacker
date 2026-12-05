@@ -108,7 +108,7 @@ export default function Register() {
           <h1 className="page-title">Registration submitted</h1>
           <p className="mt-3 text-muted">
             Your account is waiting for the department admin to approve it. We will email {form.email.trim()} when it
-            has been reviewed. You can log in after that, so check your spam and junk folder too
+            has been reviewed. You can log in after that, so check your spam and junk folder too.
           </p>
           <Link to="/" className="btn btn-secondary mt-6">Back to home</Link>
         </div>
