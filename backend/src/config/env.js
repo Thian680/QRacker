@@ -26,12 +26,9 @@ export const config = {
     secret: process.env.JWT_SECRET,
     expiresIn: process.env.JWT_EXPIRES_IN || "8h",
   },
-  smtp: {
-    host: process.env.SMTP_HOST || "",
-    port: Number(process.env.SMTP_PORT) || 587,
-    user: process.env.SMTP_USER || "",
-    pass: process.env.SMTP_PASS || "",
-    from: process.env.SMTP_FROM || "QRacker <no-reply@example.com>",
+  mail: {
+    webhookUrl: process.env.MAIL_WEBHOOK_URL || "",
+    secret: process.env.MAIL_SECRET || "",
   },
   admin: {
     studentId: process.env.ADMIN_USERNAME || "admin",
