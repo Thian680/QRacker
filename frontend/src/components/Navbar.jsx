@@ -8,11 +8,13 @@ const LINKS = {
     { to: "/admin", label: "Dashboard", end: true },
     { to: "/admin/pending", label: "Students" },
     { to: "/admin/sessions", label: "Sessions" },
+    { to: "/profile", label: "Profile" },
   ],
   student: [
     { to: "/student", label: "Dashboard", end: true },
     { to: "/student/scan", label: "Scan" },
     { to: "/student/history", label: "History" },
+    { to: "/profile", label: "Profile" },
   ],
 };
 
