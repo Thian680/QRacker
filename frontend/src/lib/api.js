@@ -117,6 +117,7 @@ export const api = {
   // Attendance
   scan: (token) => request("/api/attendance/scan", { method: "POST", body: { token } }),
   myAttendance: () => request("/api/attendance/me"),
+  todaySessions: () => request("/api/attendance/today-sessions"),
   sessionAttendance: (sessionId) => request(`/api/attendance/session/${sessionId}`),
   downloadAttendance: (sessionId) => requestBlob(`/api/attendance/session/${sessionId}/export`),
   setAttendance: (sessionId, userId, status, remarks) =>

@@ -24,6 +24,26 @@ const admin = [requireAuth, requireRole("admin")];
 
 // ssssssssssssssssssssssssssssssssssssssssssssssssssssssstudent routes
 
+// GET /api/attendance/today-sessions
+// Today's sessions for the "a session is ongoing / starting soon" banner. Never includes qr_token:
+// showing that to every student would let them check in without being there.
+router.get("/today-sessions", ...student, async (req, res) => {
+  const now = nowInTimezone(config.timezone);
+
+  const [sessions] = await db.query(
+    `SELECT id, title, session_date, start_time, late_after, end_time
+     FROM sessions WHERE session_date = ? ORDER BY start_time ASC`,
+    [now.date]
+  );
+
+  res.json({
+    success: true,
+    sessions,
+    // The client's clock may be wrong, so it syncs its countdown against this instead of trusting itself.
+    server_epoch_ms: Date.now(),
+  });
+});
+
 // POST /api/attendance/scan  { token }   (the token is the QR content, or the code the student typed)
 router.post("/scan", ...student, scanLimiter, scanRules, validate, async (req, res) => {
   const [sessions] = await db.query("SELECT * FROM sessions WHERE qr_token = ? LIMIT 1", [req.body.token]);

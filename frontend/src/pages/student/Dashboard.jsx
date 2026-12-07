@@ -6,6 +6,7 @@ import { useAuth } from "../../context/AuthContext";
 import Avatar from "../../components/Avatar";
 import Notice from "../../components/Notice";
 import StatusBadge from "../../components/StatusBadge";
+import TodaySessionsCard from "../../components/TodaySessionsCard";
 
 function Stat({ value, label, color }) {
   return (
@@ -47,6 +48,8 @@ export default function Dashboard() {
             <Stat value={records.filter((r) => r.status === "late").length} label="Times late" color="text-warn" />
             <Stat value={records.length} label="Sessions recorded" color="text-ink" />
           </div>
+
+          <TodaySessionsCard />
 
           <section className="mt-10">
             <div className="flex items-center justify-between gap-3">
